@@ -55,11 +55,11 @@ export class OrthogonalGridDeform {
 
     if (imageAspect > canvasAspect) {
       // Image is wider - fit to width
-      this.imgWidth = this.sk.width * 0.9;
+      this.imgWidth = this.sk.width - 48;
       this.imgHeight = this.imgWidth / imageAspect;
     } else {
       // Image is taller - fit to height
-      this.imgHeight = this.sk.height * 0.9;
+      this.imgHeight = this.sk.height - 48;
       this.imgWidth = this.imgHeight * imageAspect;
     }
 

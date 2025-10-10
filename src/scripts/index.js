@@ -3,6 +3,9 @@ import { mediaPipe } from "./poseModelMediaPipe";
 import { initializeCamCapture, updateFeedDimensions } from "./videoFeedUtils";
 import { getMappedLandmarks } from "./landmarksHandler";
 import { OrthogonalGridDeform } from "./orthogonalGridDeform";
+
+import { createSettingsPanel } from "./settingsPanel.js";
+// import { updateSettings } from "./updateSettings.js";
 import img01 from "url:../assets/images/THEATER_02.png";
 
 const IMAGE_PATH = img01;
@@ -54,23 +57,36 @@ new p5((sk) => {
     if (showCamFeed && camFeed) {
       sk.push();
 
+      function drawGrayThumb(sk, video, x, y, w, h) {
+        if (
+          !sk._g ||
+          sk._g.width !== Math.round(w) ||
+          sk._g.height !== Math.round(h)
+        ) {
+          if (sk._g) sk._g.remove();
+          sk._g = sk.createGraphics(Math.round(w), Math.round(h));
+        }
+        const g = sk._g;
+        g.image(video, 0, 0, g.width, g.height);
+        g.filter(sk.GRAY);
+        sk.image(g, x, y, w, h);
+      }
+
       // Calculate feed dimensions maintaining aspect ratio
       const feedWidth = sk.width / 5;
       const feedAspect = camFeed.width / camFeed.height;
       const feedHeight = feedWidth / feedAspect;
 
-      // Position: 24px from bottom and right edges
-      const feedX = sk.width - feedWidth - 24;
-      const feedY = sk.height - feedHeight - 24;
+      drawGrayThumb(sk, camFeed, 24, 24, feedWidth, feedHeight);
 
       // Draw camera feed
-      sk.image(camFeed, feedX, feedY, feedWidth, feedHeight);
+      // sk.image(camFeed, feedX, feedY, feedWidth, feedHeight);
 
       // Optional: Add a subtle border
       sk.noFill();
-      sk.stroke(255);
-      sk.strokeWeight(2);
-      sk.rect(feedX, feedY, feedWidth, feedHeight);
+      sk.stroke(0);
+      sk.strokeWeight(1);
+      sk.rect(24, 24, feedWidth, feedHeight);
 
       sk.pop();
     }
@@ -103,3 +119,15 @@ new p5((sk) => {
     }
   };
 });
+
+function init() {
+  createSettingsPanel({
+    autoHide: true,
+    autoHideDelay: 5000,
+    initialAutoHideDelay: 3000,
+  });
+
+  // updateSettings();
+}
+
+init();

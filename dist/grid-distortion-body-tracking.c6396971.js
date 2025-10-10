@@ -160,11 +160,11 @@
       });
     }
   }
-})({"2aZ6o":[function(require,module,exports,__globalThis) {
+})({"3ersd":[function(require,module,exports,__globalThis) {
 var global = arguments[3];
 var HMR_HOST = null;
 var HMR_PORT = null;
-var HMR_SERVER_PORT = 1234;
+var HMR_SERVER_PORT = 63789;
 var HMR_SECURE = false;
 var HMR_ENV_HASH = "439701173a9199ea";
 var HMR_USE_SSE = false;
@@ -674,6 +674,8 @@ var _poseModelMediaPipe = require("./poseModelMediaPipe");
 var _videoFeedUtils = require("./videoFeedUtils");
 var _landmarksHandler = require("./landmarksHandler");
 var _orthogonalGridDeform = require("./orthogonalGridDeform");
+var _settingsPanelJs = require("./settingsPanel.js");
+// import { updateSettings } from "./updateSettings.js";
 var _theater02Png = require("url:../assets/images/THEATER_02.png");
 var _theater02PngDefault = parcelHelpers.interopDefault(_theater02Png);
 const IMAGE_PATH = (0, _theater02PngDefault.default);
@@ -713,20 +715,28 @@ new (0, _p5Default.default)((sk)=>{
         // Draw camera feed at bottom right if enabled
         if (showCamFeed && camFeed) {
             sk.push();
+            function drawGrayThumb(sk, video, x, y, w, h) {
+                if (!sk._g || sk._g.width !== Math.round(w) || sk._g.height !== Math.round(h)) {
+                    if (sk._g) sk._g.remove();
+                    sk._g = sk.createGraphics(Math.round(w), Math.round(h));
+                }
+                const g = sk._g;
+                g.image(video, 0, 0, g.width, g.height);
+                g.filter(sk.GRAY);
+                sk.image(g, x, y, w, h);
+            }
             // Calculate feed dimensions maintaining aspect ratio
             const feedWidth = sk.width / 5;
             const feedAspect = camFeed.width / camFeed.height;
             const feedHeight = feedWidth / feedAspect;
-            // Position: 24px from bottom and right edges
-            const feedX = sk.width - feedWidth - 24;
-            const feedY = sk.height - feedHeight - 24;
+            drawGrayThumb(sk, camFeed, 24, 24, feedWidth, feedHeight);
             // Draw camera feed
-            sk.image(camFeed, feedX, feedY, feedWidth, feedHeight);
+            // sk.image(camFeed, feedX, feedY, feedWidth, feedHeight);
             // Optional: Add a subtle border
             sk.noFill();
-            sk.stroke(255);
-            sk.strokeWeight(2);
-            sk.rect(feedX, feedY, feedWidth, feedHeight);
+            sk.stroke(0);
+            sk.strokeWeight(1);
+            sk.rect(24, 24, feedWidth, feedHeight);
             sk.pop();
         }
         // Debug visualization
@@ -751,8 +761,17 @@ new (0, _p5Default.default)((sk)=>{
         if (sk.key === "h" || sk.key === "H") showCamFeed = !showCamFeed;
     };
 });
+function init() {
+    (0, _settingsPanelJs.createSettingsPanel)({
+        autoHide: true,
+        autoHideDelay: 5000,
+        initialAutoHideDelay: 3000
+    });
+// updateSettings();
+}
+init();
 
-},{"p5":"6IEby","./poseModelMediaPipe":"kTbgL","./videoFeedUtils":"KriuE","./landmarksHandler":"gNlhQ","./orthogonalGridDeform":"fCxIP","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT","url:../assets/images/THEATER_02.png":"g8Mmi"}],"6IEby":[function(require,module,exports,__globalThis) {
+},{"p5":"6IEby","./poseModelMediaPipe":"kTbgL","./videoFeedUtils":"KriuE","./landmarksHandler":"gNlhQ","./orthogonalGridDeform":"fCxIP","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT","url:../assets/images/THEATER_02.png":"g8Mmi","./settingsPanel.js":"eNfYG"}],"6IEby":[function(require,module,exports,__globalThis) {
 /*! p5.js v1.11.10 August 23, 2025 */ var global = arguments[3];
 !function(e1) {
     module.exports = e1();
@@ -46778,11 +46797,11 @@ class OrthogonalGridDeform {
         const imageAspect = this.img.width / this.img.height;
         if (imageAspect > canvasAspect) {
             // Image is wider - fit to width
-            this.imgWidth = this.sk.width * 0.9;
+            this.imgWidth = this.sk.width - 48;
             this.imgHeight = this.imgWidth / imageAspect;
         } else {
             // Image is taller - fit to height
-            this.imgHeight = this.sk.height * 0.9;
+            this.imgHeight = this.sk.height - 48;
             this.imgWidth = this.imgHeight * imageAspect;
         }
         // Center the image
@@ -46956,6 +46975,72 @@ class OrthogonalGridDeform {
 },{"@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"g8Mmi":[function(require,module,exports,__globalThis) {
 module.exports = module.bundle.resolve("THEATER_02.5cee8a44.png") + "?" + Date.now();
 
-},{}]},["2aZ6o","8JWvp"], "8JWvp", "parcelRequire94c2", {}, "./", "/")
+},{}],"eNfYG":[function(require,module,exports,__globalThis) {
+// ============ SETTINGS PANEL SYSTEM ============
+var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
+parcelHelpers.defineInteropFlag(exports);
+parcelHelpers.export(exports, "createSettingsPanel", ()=>createSettingsPanel);
+function createSettingsPanel(options = {}) {
+    const { autoHide = false, autoHideDelay = 5000, initialAutoHideDelay = 3000 } = options;
+    let hideTimeout;
+    const panel = document.querySelector(".panel");
+    const toggle = document.querySelector(".panel-toggle");
+    if (!panel || !toggle) {
+        console.error("Panel or toggle button not found in DOM");
+        return null;
+    }
+    // ============ TOGGLE VISIBILITY ============
+    function showToggle() {
+        toggle.classList.remove("is-hidden");
+    }
+    function hideToggle() {
+        if (!panel.classList.contains("is-open")) toggle.classList.add("is-hidden");
+    }
+    function resetHideTimeout() {
+        if (!autoHide) return;
+        clearTimeout(hideTimeout);
+        showToggle();
+        hideTimeout = setTimeout(hideToggle, autoHideDelay);
+    }
+    // ============ PANEL CONTROLS ============
+    function openPanel() {
+        panel.classList.add("is-open");
+        document.body.classList.add("panel-active");
+        if (autoHide) {
+            clearTimeout(hideTimeout);
+            showToggle();
+        }
+    }
+    function closePanel() {
+        panel.classList.remove("is-open");
+        document.body.classList.remove("panel-active");
+        if (autoHide) resetHideTimeout();
+    }
+    function togglePanel() {
+        if (panel.classList.contains("is-open")) closePanel();
+        else openPanel();
+    }
+    // ============ EVENT LISTENERS ============
+    toggle.addEventListener("click", togglePanel);
+    document.addEventListener("click", (e)=>{
+        if (!panel.contains(e.target) && !toggle.contains(e.target)) closePanel();
+    });
+    if (autoHide) {
+        document.addEventListener("mousemove", resetHideTimeout);
+        hideTimeout = setTimeout(hideToggle, initialAutoHideDelay);
+    }
+    // ============ PUBLIC API ============
+    return {
+        open: openPanel,
+        close: closePanel,
+        toggle: togglePanel,
+        destroy: ()=>{
+            clearTimeout(hideTimeout);
+            toggle.removeEventListener("click", togglePanel);
+        }
+    };
+}
+
+},{"@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}]},["3ersd","8JWvp"], "8JWvp", "parcelRequire94c2", {}, "./", "/")
 
 //# sourceMappingURL=grid-distortion-body-tracking.c6396971.js.map
