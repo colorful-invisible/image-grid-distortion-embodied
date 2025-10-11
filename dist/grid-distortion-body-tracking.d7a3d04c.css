@@ -79,7 +79,7 @@
   text-transform: uppercase;
   letter-spacing: .025em;
   color: #000;
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
   font-size: 1.5rem;
   font-weight: 700;
 }
@@ -108,16 +108,6 @@
 
 .panel-hint:last-child {
   margin-bottom: 0;
-}
-
-.panel-hint code {
-  background: var(--muted-bg);
-  color: #000;
-  border-radius: .125rem;
-  padding: .125rem .375rem;
-  font-family: Courier New, monospace;
-  font-size: .8125rem;
-  font-weight: 600;
 }
 
 .panel-field {
@@ -232,20 +222,48 @@
 
 .panel-info {
   background: var(--muted-bg);
-  border: 1px solid var(--muted-border);
-  border-radius: .125rem;
-  padding: 1rem;
+  border: 1px dashed #000;
+  flex-direction: column;
+  gap: .5rem;
+  margin-bottom: 2rem;
+  padding: .75rem;
+  display: flex;
 }
 
-.panel-info p {
+.panel-info p, .panel-info ul {
   color: var(--muted);
   margin-bottom: .5rem;
   font-size: .875rem;
   line-height: 1.5;
 }
 
+.panel-info ul {
+  flex-direction: column;
+  gap: .5rem;
+  list-style: none;
+  display: flex;
+}
+
+.panel-info h3 {
+  color: var(--muted);
+  margin-bottom: .5rem;
+  font-size: .875rem;
+  font-weight: 500;
+}
+
 .panel-info p:last-child {
   margin-bottom: 0;
+}
+
+.panel-info code {
+  color: #000;
+  background: #fff;
+  border-radius: .125rem;
+  margin: 0 .25rem;
+  padding: .125rem .375rem;
+  font-family: Courier New, monospace;
+  font-size: 1rem;
+  font-weight: 600;
 }
 
 #imagePreviewContainer {
