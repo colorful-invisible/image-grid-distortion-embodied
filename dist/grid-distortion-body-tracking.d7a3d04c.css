@@ -121,7 +121,7 @@
 }
 
 .panel-field {
-  margin-bottom: 1.5rem;
+  margin-bottom: 2rem;
 }
 
 .panel-field:last-child {
@@ -136,7 +136,34 @@
   display: block;
 }
 
-.panel-input, .panel-textarea {
+.panel-input {
+  width: 100%;
+  font-family: inherit;
+  font-size: .875rem;
+}
+
+.panel-input[type="file"]::file-selector-button {
+  color: #fff;
+  cursor: pointer;
+  background-color: #000;
+  border: 1px solid #000;
+  border-radius: 0;
+  margin-right: .75rem;
+  padding: .5rem .75rem;
+  font-family: inherit;
+  font-size: .825rem;
+  transition: background-color .2s;
+}
+
+.panel-input[type="file"]::file-selector-button:hover {
+  background: var(--muted-hover);
+}
+
+.panel-field-file .panel-hint {
+  margin-bottom: 1rem;
+}
+
+.panel-textarea {
   color: #000;
   background: #fff;
   border: 1px solid #000;
@@ -172,11 +199,11 @@
   background: #000;
   border: 1px solid #000;
   border-radius: 0;
-  padding: .625rem 1.25rem;
+  padding: .625rem 1rem;
   font-family: inherit;
   font-size: .875rem;
   font-weight: 600;
-  transition: background .2s, color .2s;
+  transition: background .2s, color .2s, transform .2s;
 }
 
 .panel-button:hover {
@@ -186,6 +213,7 @@
 
 .panel-button:active {
   background: #000;
+  transform: scale(.98);
 }
 
 .panel-button.secondary {
@@ -218,6 +246,12 @@
 
 .panel-info p:last-child {
   margin-bottom: 0;
+}
+
+#imagePreviewContainer {
+  width: 75%;
+  height: auto;
+  margin-bottom: 1.25rem;
 }
 
 @media (width <= 768px) {

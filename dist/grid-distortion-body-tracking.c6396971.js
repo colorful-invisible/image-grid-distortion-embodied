@@ -160,11 +160,11 @@
       });
     }
   }
-})({"3ersd":[function(require,module,exports,__globalThis) {
+})({"2aZ6o":[function(require,module,exports,__globalThis) {
 var global = arguments[3];
 var HMR_HOST = null;
 var HMR_PORT = null;
-var HMR_SERVER_PORT = 63789;
+var HMR_SERVER_PORT = 1234;
 var HMR_SECURE = false;
 var HMR_ENV_HASH = "439701173a9199ea";
 var HMR_USE_SSE = false;
@@ -675,23 +675,24 @@ var _videoFeedUtils = require("./videoFeedUtils");
 var _landmarksHandler = require("./landmarksHandler");
 var _orthogonalGridDeform = require("./orthogonalGridDeform");
 var _settingsPanelJs = require("./settingsPanel.js");
-// import { updateSettings } from "./updateSettings.js";
+var _updateSettingsJs = require("./updateSettings.js");
 var _theater02Png = require("url:../assets/images/THEATER_02.png");
 var _theater02PngDefault = parcelHelpers.interopDefault(_theater02Png);
-const IMAGE_PATH = (0, _theater02PngDefault.default);
 new (0, _p5Default.default)((sk)=>{
     let camFeed;
     let gridDeform;
     let showDebug = true;
     let showCamFeed = false;
     sk.preload = ()=>{
-        gridDeform = new (0, _orthogonalGridDeform.OrthogonalGridDeform)(sk, IMAGE_PATH);
+        gridDeform = new (0, _orthogonalGridDeform.OrthogonalGridDeform)(sk, (0, _theater02PngDefault.default));
         gridDeform.preload();
     };
     sk.setup = ()=>{
         sk.createCanvas(sk.windowWidth, sk.windowHeight, sk.WEBGL);
         camFeed = (0, _videoFeedUtils.initializeCamCapture)(sk, (0, _poseModelMediaPipe.mediaPipe));
         gridDeform.setup();
+        // Make gridDeform available globally for settings
+        window.gridDeformInstance = gridDeform;
     };
     sk.draw = ()=>{
         sk.background(255);
@@ -767,11 +768,14 @@ function init() {
         autoHideDelay: 5000,
         initialAutoHideDelay: 3000
     });
-// updateSettings();
+    // Wait a bit for p5 instance to be ready, then initialize image upload
+    setTimeout(()=>{
+        if (window.gridDeformInstance) (0, _updateSettingsJs.initImageUploadSettings)(window.gridDeformInstance);
+    }, 500);
 }
 init();
 
-},{"p5":"6IEby","./poseModelMediaPipe":"kTbgL","./videoFeedUtils":"KriuE","./landmarksHandler":"gNlhQ","./orthogonalGridDeform":"fCxIP","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT","url:../assets/images/THEATER_02.png":"g8Mmi","./settingsPanel.js":"eNfYG"}],"6IEby":[function(require,module,exports,__globalThis) {
+},{"p5":"6IEby","./poseModelMediaPipe":"kTbgL","./videoFeedUtils":"KriuE","./landmarksHandler":"gNlhQ","./orthogonalGridDeform":"fCxIP","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT","url:../assets/images/THEATER_02.png":"g8Mmi","./settingsPanel.js":"eNfYG","./updateSettings.js":"c7NEO"}],"6IEby":[function(require,module,exports,__globalThis) {
 /*! p5.js v1.11.10 August 23, 2025 */ var global = arguments[3];
 !function(e1) {
     module.exports = e1();
@@ -46783,6 +46787,16 @@ class OrthogonalGridDeform {
     setup() {
         this.calculateImageBounds();
     }
+    // Replace the current image with a new one
+    replaceImage(newImage) {
+        if (!newImage) {
+            console.error("Invalid image provided");
+            return;
+        }
+        this.img = newImage;
+        // Recalculate bounds to respect new image's aspect ratio
+        this.calculateImageBounds();
+    }
     // Calculate image position maintaining aspect ratio
     calculateImageBounds() {
         if (!this.img || !this.img.width) {
@@ -47041,6 +47055,135 @@ function createSettingsPanel(options = {}) {
     };
 }
 
-},{"@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}]},["3ersd","8JWvp"], "8JWvp", "parcelRequire94c2", {}, "./", "/")
+},{"@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"c7NEO":[function(require,module,exports,__globalThis) {
+// Image Upload Settings Manager
+// Handles image upload, validation, preview, and replacement
+var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
+parcelHelpers.defineInteropFlag(exports);
+parcelHelpers.export(exports, "initImageUploadSettings", ()=>initImageUploadSettings);
+const MAX_FILE_SIZE = 3145728; // 3MB in bytes
+const ALLOWED_TYPES = [
+    "image/jpeg",
+    "image/png",
+    "image/webp"
+];
+let gridDeformInstance = null;
+let selectedFile = null;
+function initImageUploadSettings(gridDeform) {
+    gridDeformInstance = gridDeform;
+    // Get DOM elements
+    const fileInput = document.getElementById("imageUpload");
+    const previewContainer = document.getElementById("imagePreviewContainer");
+    const previewImg = document.getElementById("imagePreview");
+    const confirmBtn = document.getElementById("confirmImageBtn");
+    const confirmBtnContainer = document.getElementById("confirmButtonContainer");
+    const errorDiv = document.getElementById("uploadError");
+    if (!fileInput || !previewContainer || !previewImg || !confirmBtn || !confirmBtnContainer) {
+        console.error("Image upload elements not found in DOM");
+        return;
+    }
+    // File input change handler
+    fileInput.addEventListener("change", (e)=>{
+        const file = e.target.files[0];
+        if (!file) {
+            hidePreview();
+            hideConfirmButton();
+            return;
+        }
+        // Validate file
+        const validation = validateFile(file);
+        if (!validation.valid) {
+            showError(validation.error);
+            hidePreview();
+            hideConfirmButton();
+            selectedFile = null;
+            return;
+        }
+        // File is valid - show preview
+        hideError();
+        selectedFile = file;
+        showPreview(file, previewImg, previewContainer);
+        showConfirmButton();
+    });
+    // Confirm button handler
+    confirmBtn.addEventListener("click", ()=>{
+        if (!selectedFile) return;
+        const reader = new FileReader();
+        reader.onload = (e)=>{
+            const imageDataUrl = e.target.result;
+            replaceImage(imageDataUrl);
+            showSuccess();
+        };
+        reader.readAsDataURL(selectedFile);
+    });
+    // Helper functions
+    function validateFile(file) {
+        // Check file type
+        if (!ALLOWED_TYPES.includes(file.type)) return {
+            valid: false,
+            error: `Invalid file type. Please upload JPG, PNG, or WEBP images.`
+        };
+        // Check file size
+        if (file.size > MAX_FILE_SIZE) {
+            const sizeMB = (file.size / 1048576).toFixed(2);
+            return {
+                valid: false,
+                error: `File too large (${sizeMB}MB). Maximum size is 3MB.`
+            };
+        }
+        return {
+            valid: true
+        };
+    }
+    function showPreview(file, imgElement, container) {
+        const reader = new FileReader();
+        reader.onload = (e)=>{
+            imgElement.src = e.target.result;
+            container.style.display = "block";
+        };
+        reader.readAsDataURL(file);
+    }
+    function hidePreview() {
+        previewContainer.style.display = "none";
+        previewImg.src = "";
+    }
+    function showConfirmButton() {
+        confirmBtnContainer.style.display = "flex";
+    }
+    function hideConfirmButton() {
+        confirmBtnContainer.style.display = "none";
+    }
+    function showError(message) {
+        errorDiv.textContent = message;
+        errorDiv.style.display = "block";
+    }
+    function hideError() {
+        errorDiv.style.display = "none";
+        errorDiv.textContent = "";
+    }
+    function showSuccess() {
+        // Temporarily show success message
+        errorDiv.textContent = "\u2713 Image applied successfully!";
+        errorDiv.style.color = "#2e7d32";
+        errorDiv.style.display = "block";
+        setTimeout(()=>{
+            hideError();
+            errorDiv.style.color = "#d32f2f"; // Reset to error color
+        }, 3000);
+    }
+    function replaceImage(imageDataUrl) {
+        if (!gridDeformInstance) {
+            console.error("Grid deform instance not available");
+            return;
+        }
+        // Create new p5.Image from data URL
+        const img = gridDeformInstance.sk.loadImage(imageDataUrl, ()=>{
+            // Once loaded, replace the image in the grid deform instance
+            gridDeformInstance.replaceImage(img);
+        });
+    }
+}
+
+},{"@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}]},["2aZ6o","8JWvp"], "8JWvp", "parcelRequire94c2", {}, "./", "/")
 
 //# sourceMappingURL=grid-distortion-body-tracking.c6396971.js.map

@@ -5,10 +5,8 @@ import { getMappedLandmarks } from "./landmarksHandler";
 import { OrthogonalGridDeform } from "./orthogonalGridDeform";
 
 import { createSettingsPanel } from "./settingsPanel.js";
-// import { updateSettings } from "./updateSettings.js";
+import { initImageUploadSettings } from "./updateSettings.js";
 import img01 from "url:../assets/images/THEATER_02.png";
-
-const IMAGE_PATH = img01;
 
 new p5((sk) => {
   let camFeed;
@@ -17,7 +15,7 @@ new p5((sk) => {
   let showCamFeed = false;
 
   sk.preload = () => {
-    gridDeform = new OrthogonalGridDeform(sk, IMAGE_PATH);
+    gridDeform = new OrthogonalGridDeform(sk, img01);
     gridDeform.preload();
   };
 
@@ -25,6 +23,9 @@ new p5((sk) => {
     sk.createCanvas(sk.windowWidth, sk.windowHeight, sk.WEBGL);
     camFeed = initializeCamCapture(sk, mediaPipe);
     gridDeform.setup();
+
+    // Make gridDeform available globally for settings
+    window.gridDeformInstance = gridDeform;
   };
 
   sk.draw = () => {
@@ -127,7 +128,12 @@ function init() {
     initialAutoHideDelay: 3000,
   });
 
-  // updateSettings();
+  // Wait a bit for p5 instance to be ready, then initialize image upload
+  setTimeout(() => {
+    if (window.gridDeformInstance) {
+      initImageUploadSettings(window.gridDeformInstance);
+    }
+  }, 500);
 }
 
 init();

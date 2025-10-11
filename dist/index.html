@@ -17,8 +17,28 @@
       <h1 class="panel-title">Settings</h1>
 
       <div class="panel-section">
-        <!-- here the upload new images sections -->
-        <div class="panel-field"></div>
+        <h2 class="panel-section-title">Image Upload</h2>
+
+        <div class="panel-field panel-field-file">
+          <p class="panel-hint">
+            Upload a new image for the grid deformation. Accepted formats: JPG,
+            PNG, WEBP (max 3MB)
+          </p>
+          <input type="file" id="imageUpload" class="panel-input" accept="image/jpeg,image/png,image/webp">
+        </div>
+
+        <div class="panel-field" id="imagePreviewContainer" style="display: none">
+          <label class="panel-label">Preview</label>
+          <div style="border: 1px solid #000">
+            <img id="imagePreview" style="width: 100%; height: auto; display: block" alt="Image preview">
+          </div>
+        </div>
+
+        <div class="panel-field" id="confirmButtonContainer" style="gap: .5rem; display: none">
+          <button id="confirmImageBtn" class="panel-button">Apply Image</button>
+        </div>
+
+        <div id="uploadError" class="panel-hint" style="color: #d32f2f; display: none"></div>
       </div>
     </aside>
     <main></main>

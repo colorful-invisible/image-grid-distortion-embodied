@@ -39,6 +39,19 @@ export class OrthogonalGridDeform {
     this.calculateImageBounds();
   }
 
+  // Replace the current image with a new one
+  replaceImage(newImage) {
+    if (!newImage) {
+      console.error("Invalid image provided");
+      return;
+    }
+
+    this.img = newImage;
+
+    // Recalculate bounds to respect new image's aspect ratio
+    this.calculateImageBounds();
+  }
+
   // Calculate image position maintaining aspect ratio
   calculateImageBounds() {
     if (!this.img || !this.img.width) {
