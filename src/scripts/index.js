@@ -6,6 +6,7 @@ import { OrthogonalGridDeform } from "./orthogonalGridDeform";
 
 import { createSettingsPanel } from "./settingsPanel.js";
 import { initImageUploadSettings } from "./updateSettings.js";
+import { saveSnapshot } from "./utils.js";
 import img01 from "url:../assets/images/THEATER_02.png";
 
 new p5((sk) => {
@@ -118,6 +119,13 @@ new p5((sk) => {
     if (sk.key === "h" || sk.key === "H") {
       showCamFeed = !showCamFeed;
     }
+    if (sk.key === "s" || sk.key === "S") {
+      console.log("Snapshot will be taken in 3 seconds...");
+      setTimeout(() => {
+        saveSnapshot(sk, sk.pixelDensity(), 2);
+        console.log("Snapshot saved!");
+      }, 3000);
+    }
   };
 });
 
@@ -128,7 +136,6 @@ function init() {
     initialAutoHideDelay: 3000,
   });
 
-  // Wait a bit for p5 instance to be ready, then initialize image upload
   setTimeout(() => {
     if (window.gridDeformInstance) {
       initImageUploadSettings(window.gridDeformInstance);

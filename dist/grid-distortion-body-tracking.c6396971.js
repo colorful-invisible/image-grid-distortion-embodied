@@ -676,6 +676,7 @@ var _landmarksHandler = require("./landmarksHandler");
 var _orthogonalGridDeform = require("./orthogonalGridDeform");
 var _settingsPanelJs = require("./settingsPanel.js");
 var _updateSettingsJs = require("./updateSettings.js");
+var _utilsJs = require("./utils.js");
 var _theater02Png = require("url:../assets/images/THEATER_02.png");
 var _theater02PngDefault = parcelHelpers.interopDefault(_theater02Png);
 new (0, _p5Default.default)((sk)=>{
@@ -760,6 +761,13 @@ new (0, _p5Default.default)((sk)=>{
     sk.keyPressed = ()=>{
         if (sk.key === "d" || sk.key === "D") showDebug = !showDebug;
         if (sk.key === "h" || sk.key === "H") showCamFeed = !showCamFeed;
+        if (sk.key === "s" || sk.key === "S") {
+            console.log("Snapshot will be taken in 3 seconds...");
+            setTimeout(()=>{
+                (0, _utilsJs.saveSnapshot)(sk, sk.pixelDensity(), 2);
+                console.log("Snapshot saved!");
+            }, 3000);
+        }
     };
 });
 function init() {
@@ -768,14 +776,13 @@ function init() {
         autoHideDelay: 5000,
         initialAutoHideDelay: 3000
     });
-    // Wait a bit for p5 instance to be ready, then initialize image upload
     setTimeout(()=>{
         if (window.gridDeformInstance) (0, _updateSettingsJs.initImageUploadSettings)(window.gridDeformInstance);
     }, 500);
 }
 init();
 
-},{"p5":"6IEby","./poseModelMediaPipe":"kTbgL","./videoFeedUtils":"KriuE","./landmarksHandler":"gNlhQ","./orthogonalGridDeform":"fCxIP","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT","url:../assets/images/THEATER_02.png":"g8Mmi","./settingsPanel.js":"eNfYG","./updateSettings.js":"c7NEO"}],"6IEby":[function(require,module,exports,__globalThis) {
+},{"p5":"6IEby","./poseModelMediaPipe":"kTbgL","./videoFeedUtils":"KriuE","./landmarksHandler":"gNlhQ","./orthogonalGridDeform":"fCxIP","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT","url:../assets/images/THEATER_02.png":"g8Mmi","./settingsPanel.js":"eNfYG","./updateSettings.js":"c7NEO","./utils.js":"1X9hu"}],"6IEby":[function(require,module,exports,__globalThis) {
 /*! p5.js v1.11.10 August 23, 2025 */ var global = arguments[3];
 !function(e1) {
     module.exports = e1();
@@ -47182,6 +47189,23 @@ function initImageUploadSettings(gridDeform) {
             gridDeformInstance.replaceImage(img);
         });
     }
+}
+
+},{"@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"1X9hu":[function(require,module,exports,__globalThis) {
+// ---- SAVE P5 CANVAS SNAPSHOT AS PNG
+// -----------------------------------
+var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
+parcelHelpers.defineInteropFlag(exports);
+parcelHelpers.export(exports, "saveSnapshot", ()=>saveSnapshot);
+let countSaved = 1;
+function saveSnapshot(sk, defaultDensity, densityFactor = 2) {
+    const currentDensity = sk.pixelDensity();
+    sk.pixelDensity(defaultDensity * densityFactor);
+    sk.redraw();
+    sk.saveCanvas(`sketch_${countSaved}`, "png");
+    countSaved++;
+    sk.pixelDensity(currentDensity);
+    sk.redraw();
 }
 
 },{"@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}]},["2aZ6o","8JWvp"], "8JWvp", "parcelRequire94c2", {}, "./", "/")
