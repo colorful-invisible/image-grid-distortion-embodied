@@ -7,7 +7,7 @@ import { OrthogonalGridDeform } from "./orthogonalGridDeform";
 import { createSettingsPanel } from "./settingsPanel.js";
 import { initImageUploadSettings } from "./updateSettings.js";
 import { saveSnapshot } from "./utils.js";
-import img01 from "url:../assets/images/THEATER_02.png";
+import img01 from "url:../assets/images/squeeze.jpg";
 
 new p5((sk) => {
   let camFeed;
