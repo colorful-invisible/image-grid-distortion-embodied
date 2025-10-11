@@ -677,15 +677,15 @@ var _orthogonalGridDeform = require("./orthogonalGridDeform");
 var _settingsPanelJs = require("./settingsPanel.js");
 var _updateSettingsJs = require("./updateSettings.js");
 var _utilsJs = require("./utils.js");
-var _theater02Png = require("url:../assets/images/THEATER_02.png");
-var _theater02PngDefault = parcelHelpers.interopDefault(_theater02Png);
+var _squeezeJpg = require("url:../assets/images/squeeze.jpg");
+var _squeezeJpgDefault = parcelHelpers.interopDefault(_squeezeJpg);
 new (0, _p5Default.default)((sk)=>{
     let camFeed;
     let gridDeform;
     let showDebug = true;
     let showCamFeed = false;
     sk.preload = ()=>{
-        gridDeform = new (0, _orthogonalGridDeform.OrthogonalGridDeform)(sk, (0, _theater02PngDefault.default));
+        gridDeform = new (0, _orthogonalGridDeform.OrthogonalGridDeform)(sk, (0, _squeezeJpgDefault.default));
         gridDeform.preload();
     };
     sk.setup = ()=>{
@@ -782,7 +782,7 @@ function init() {
 }
 init();
 
-},{"p5":"6IEby","./poseModelMediaPipe":"kTbgL","./videoFeedUtils":"KriuE","./landmarksHandler":"gNlhQ","./orthogonalGridDeform":"fCxIP","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT","url:../assets/images/THEATER_02.png":"g8Mmi","./settingsPanel.js":"eNfYG","./updateSettings.js":"c7NEO","./utils.js":"1X9hu"}],"6IEby":[function(require,module,exports,__globalThis) {
+},{"p5":"6IEby","./poseModelMediaPipe":"kTbgL","./videoFeedUtils":"KriuE","./landmarksHandler":"gNlhQ","./orthogonalGridDeform":"fCxIP","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT","./settingsPanel.js":"eNfYG","./updateSettings.js":"c7NEO","./utils.js":"1X9hu","url:../assets/images/squeeze.jpg":"8sxJq"}],"6IEby":[function(require,module,exports,__globalThis) {
 /*! p5.js v1.11.10 August 23, 2025 */ var global = arguments[3];
 !function(e1) {
     module.exports = e1();
@@ -46993,10 +46993,7 @@ class OrthogonalGridDeform {
     }
 }
 
-},{"@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"g8Mmi":[function(require,module,exports,__globalThis) {
-module.exports = module.bundle.resolve("THEATER_02.5cee8a44.png") + "?" + Date.now();
-
-},{}],"eNfYG":[function(require,module,exports,__globalThis) {
+},{"@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"eNfYG":[function(require,module,exports,__globalThis) {
 // ============ SETTINGS PANEL SYSTEM ============
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
@@ -47208,6 +47205,9 @@ function saveSnapshot(sk, defaultDensity, densityFactor = 2) {
     sk.redraw();
 }
 
-},{"@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}]},["2aZ6o","8JWvp"], "8JWvp", "parcelRequire94c2", {}, "./", "/")
+},{"@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"8sxJq":[function(require,module,exports,__globalThis) {
+module.exports = module.bundle.resolve("squeeze.36eb3746.jpg") + "?" + Date.now();
+
+},{}]},["2aZ6o","8JWvp"], "8JWvp", "parcelRequire94c2", {}, "./", "/")
 
 //# sourceMappingURL=grid-distortion-body-tracking.c6396971.js.map

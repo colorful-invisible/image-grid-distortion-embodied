@@ -1,5 +1,7 @@
 # Grid Distortion - Embodied
 
+![Grid Distortion Demo](./readme-images/deform.png)
+
 A generative art project that creates dynamic image deformations controlled by body pose landmarks using MediaPipe pose detection.
 
 ## Features
