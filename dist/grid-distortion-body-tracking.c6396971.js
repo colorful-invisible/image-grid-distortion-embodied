@@ -777,7 +777,11 @@ function init() {
         initialAutoHideDelay: 3000
     });
     setTimeout(()=>{
-        if (window.gridDeformInstance) (0, _updateSettingsJs.initImageUploadSettings)(window.gridDeformInstance);
+        if (window.gridDeformInstance) {
+            (0, _updateSettingsJs.initImageUploadSettings)(window.gridDeformInstance);
+            // Load stored image from localStorage if available
+            (0, _updateSettingsJs.loadStoredImage)(window.gridDeformInstance);
+        }
     }, 500);
 }
 init();
@@ -47065,6 +47069,8 @@ function createSettingsPanel(options = {}) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 parcelHelpers.export(exports, "initImageUploadSettings", ()=>initImageUploadSettings);
+// Load custom image from localStorage on init if available
+parcelHelpers.export(exports, "loadStoredImage", ()=>loadStoredImage);
 const MAX_FILE_SIZE = 3145728; // 3MB in bytes
 const ALLOWED_TYPES = [
     "image/jpeg",
@@ -47180,11 +47186,37 @@ function initImageUploadSettings(gridDeform) {
             console.error("Grid deform instance not available");
             return;
         }
+        // Store in localStorage for persistence across sessions
+        try {
+            localStorage.setItem("customImage", imageDataUrl);
+        } catch (e) {
+            console.warn("Could not save to localStorage:", e);
+        }
         // Create new p5.Image from data URL
         const img = gridDeformInstance.sk.loadImage(imageDataUrl, ()=>{
             // Once loaded, replace the image in the grid deform instance
             gridDeformInstance.replaceImage(img);
+            console.log("Image successfully loaded and applied");
+        }, (err)=>{
+            console.error("Failed to load image:", err);
+            showError("Failed to load image. Please try again.");
         });
+    }
+}
+function loadStoredImage(gridDeform) {
+    try {
+        const storedImage = localStorage.getItem("customImage");
+        if (storedImage && gridDeform) {
+            const img = gridDeform.sk.loadImage(storedImage, ()=>{
+                gridDeform.replaceImage(img);
+                console.log("Restored custom image from localStorage");
+            }, (err)=>{
+                console.warn("Could not restore stored image:", err);
+                localStorage.removeItem("customImage");
+            });
+        }
+    } catch (e) {
+        console.warn("Could not access localStorage:", e);
     }
 }
 

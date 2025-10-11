@@ -5,7 +5,7 @@ import { getMappedLandmarks } from "./landmarksHandler";
 import { OrthogonalGridDeform } from "./orthogonalGridDeform";
 
 import { createSettingsPanel } from "./settingsPanel.js";
-import { initImageUploadSettings } from "./updateSettings.js";
+import { initImageUploadSettings, loadStoredImage } from "./updateSettings.js";
 import { saveSnapshot } from "./utils.js";
 import img01 from "url:../assets/images/squeeze.jpg";
 
@@ -139,6 +139,8 @@ function init() {
   setTimeout(() => {
     if (window.gridDeformInstance) {
       initImageUploadSettings(window.gridDeformInstance);
+      // Load stored image from localStorage if available
+      loadStoredImage(window.gridDeformInstance);
     }
   }, 500);
 }

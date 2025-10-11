@@ -141,10 +141,47 @@ export function initImageUploadSettings(gridDeform) {
       return;
     }
 
+    // Store in localStorage for persistence across sessions
+    try {
+      localStorage.setItem("customImage", imageDataUrl);
+    } catch (e) {
+      console.warn("Could not save to localStorage:", e);
+    }
+
     // Create new p5.Image from data URL
-    const img = gridDeformInstance.sk.loadImage(imageDataUrl, () => {
-      // Once loaded, replace the image in the grid deform instance
-      gridDeformInstance.replaceImage(img);
-    });
+    const img = gridDeformInstance.sk.loadImage(
+      imageDataUrl,
+      () => {
+        // Once loaded, replace the image in the grid deform instance
+        gridDeformInstance.replaceImage(img);
+        console.log("Image successfully loaded and applied");
+      },
+      (err) => {
+        console.error("Failed to load image:", err);
+        showError("Failed to load image. Please try again.");
+      }
+    );
+  }
+}
+
+// Load custom image from localStorage on init if available
+export function loadStoredImage(gridDeform) {
+  try {
+    const storedImage = localStorage.getItem("customImage");
+    if (storedImage && gridDeform) {
+      const img = gridDeform.sk.loadImage(
+        storedImage,
+        () => {
+          gridDeform.replaceImage(img);
+          console.log("Restored custom image from localStorage");
+        },
+        (err) => {
+          console.warn("Could not restore stored image:", err);
+          localStorage.removeItem("customImage");
+        }
+      );
+    }
+  } catch (e) {
+    console.warn("Could not access localStorage:", e);
   }
 }
